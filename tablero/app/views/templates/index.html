@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<header class="encabezado">
+  <div class="encabezado-interno">
+    <div class="encabezado-texto">
+      <h1 class="titulo">Tablero Olist · Marketplace</h1>
+      <p class="subtitulo">Ventas, entregas y satisfacción · 2016 a 2018</p>
+    </div>
+    <p class="fuente">Modelo estrella en Supabase</p>
+  </div>
+</header>
+
+<main class="contenido">
+  <div id="aviso-error" class="aviso aviso-error" role="alert" aria-live="assertive" hidden></div>
+
+  <div id="aviso-cdn" class="aviso aviso-info" role="status" aria-live="polite" hidden>
+    No se pudo cargar Chart.js desde el CDN. Cada gráfico se muestra como tabla de respaldo;
+    las frases de lectura y la tabla de vendedores siguen funcionando.
+  </div>
+
+  <noscript>
+    <div class="aviso aviso-info">
+      Este tablero necesita JavaScript activado para cargar los datos y dibujar los gráficos.
+    </div>
+  </noscript>
+
+  <section class="barra-filtros" aria-label="Filtros del tablero">
+    <div class="campo">
+      <label for="filtro-anio">Año de la compra</label>
+      <select id="filtro-anio" name="anio">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="filtro-estado">Estado del cliente</label>
+      <select id="filtro-estado" name="estado">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <button type="button" id="btn-limpiar" class="boton secundario">Limpiar filtros</button>
+  </section>
+
+  <p id="estado-carga" class="estado-carga" role="status" aria-live="polite">Cargando datos...</p>
+
+  <section class="indicadores" aria-label="Indicadores principales">
+    <article class="indicador">
+      <p class="cifra" id="kpi-ventas">—</p>
+      <p class="nombre">Ventas</p>
+      <p class="nota" id="kpi-flete">Flete informado aparte</p>
+    </article>
+    <article class="indicador">
+      <p class="cifra" id="kpi-pedidos">—</p>
+      <p class="nombre">Pedidos</p>
+    </article>
+    <article class="indicador">
+      <p class="cifra" id="kpi-ticket">—</p>
+      <p class="nombre">Ticket promedio</p>
+    </article>
+    <article class="indicador">
+      <p class="cifra" id="kpi-clientes">—</p>
+      <p class="nombre">Clientes</p>
+    </article>
+    <article class="indicador">
+      <p class="cifra" id="kpi-calificacion">—</p>
+      <p class="nombre">Calificación promedio</p>
+    </article>
+    <article class="indicador">
+      <p class="cifra" id="kpi-tardias">—</p>
+      <p class="nombre">Entregas tardías</p>
+    </article>
+  </section>
+
+  <section class="preguntas" aria-label="Preguntas de negocio">
+
+    <article class="tarjeta ancha">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">1</span>
+        <h2 class="pregunta">¿Cuánto vendemos y cómo evolucionan las ventas mes a mes?</h2>
+      </header>
+      <div class="grafico alto" id="contenedor-ventas">
+        <canvas id="grafico-ventas" role="img" aria-label="Evolución mensual de las ventas en reales"></canvas>
+      </div>
+      <p class="lectura" id="lectura-1"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">2</span>
+        <h2 class="pregunta">¿Qué categorías concentran las ventas? (Pareto)</h2>
+      </header>
+      <div class="grafico alto" id="contenedor-categorias">
+        <canvas id="grafico-categorias" role="img" aria-label="Diez categorías con más ventas y porcentaje acumulado"></canvas>
+      </div>
+      <p class="lectura" id="lectura-2"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">3</span>
+        <h2 class="pregunta">¿En qué estados de Brasil están nuestros clientes?</h2>
+      </header>
+      <div class="grafico" id="contenedor-estados">
+        <canvas id="grafico-estados" role="img" aria-label="Diez estados con más ventas"></canvas>
+      </div>
+      <p class="lectura" id="lectura-3"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">4</span>
+        <h2 class="pregunta">¿Cómo pagan los clientes?</h2>
+      </header>
+      <div class="grafico" id="contenedor-pagos">
+        <canvas id="grafico-pagos" role="img" aria-label="Porcentaje de pedidos por tipo de pago"></canvas>
+      </div>
+      <p class="lectura" id="lectura-4"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">5</span>
+        <h2 class="pregunta">¿Entregamos a tiempo?</h2>
+      </header>
+      <div class="grafico" id="contenedor-entrega">
+        <canvas id="grafico-entrega" role="img" aria-label="Días promedio de entrega y porcentaje de entregas tardías por mes"></canvas>
+      </div>
+      <p class="lectura" id="lectura-5"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">6</span>
+        <h2 class="pregunta">¿Qué tan satisfechos quedan los clientes y cuánto pesa una entrega tardía?</h2>
+      </header>
+      <div class="satisfaccion">
+        <div class="grafico" id="contenedor-satisfaccion">
+          <canvas id="grafico-satisfaccion" role="img" aria-label="Distribución de calificaciones de 1 a 5"></canvas>
+        </div>
+        <div class="mini-indicadores">
+          <div class="mini a-tiempo">
+            <p class="mini-nombre">Promedio con entrega a tiempo</p>
+            <p class="mini-cifra" id="sat-a-tiempo">—</p>
+            <p class="mini-nota" id="sat-a-tiempo-pedidos"></p>
+          </div>
+          <div class="mini tardia">
+            <p class="mini-nombre">Promedio con entrega tardía</p>
+            <p class="mini-cifra" id="sat-tardia">—</p>
+            <p class="mini-nota" id="sat-tardia-pedidos"></p>
+          </div>
+        </div>
+      </div>
+      <p class="lectura" id="lectura-6"></p>
+    </article>
+
+    <article class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <span class="numero" aria-hidden="true">7</span>
+        <h2 class="pregunta">¿Quiénes son los vendedores que más venden?</h2>
+      </header>
+      <div class="tabla-envoltura">
+        <table class="tabla" id="tabla-vendedores">
+          <caption class="sr-only">Diez vendedores con más ventas</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="pos">#</th>
+              <th scope="col">Vendedor</th>
+              <th scope="col">Ciudad</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="num">Ventas</th>
+              <th scope="col" class="num">Pedidos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="6" class="vacio-fila">Cargando datos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lectura" id="lectura-7"></p>
+    </article>
+
+  </section>
+</main>
+
+<footer class="pie">
+  <p class="pie-linea">Universidad Fundepos · Técnico en IA Empresarial · Módulo 4</p>
+  <p class="pie-linea" id="pie-fecha">Fecha de la consulta: —</p>
+</footer>
+{% endblock %}
